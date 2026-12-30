@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="News24 Scraper API by Piloterr – scrape News24 data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=news24-scraper"><img src="images/banner.png" alt="News24 Scraper API by Piloterr – scrape News24 data as JSON" width="100%"></a>
 </p>
 
 # News24 Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=news24-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr News24 Scraper API** lets you extract public data from News24 as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **News24 Article API** — Read one News24 story: headline, byline, timestamps, and paragraphs.
-- **News24 Search API** — List News24 stories from the front page, a section URL, or a keyword.
+- **News24 Article API** — Get one News24 story from its URL: headline, summary, byline, dates, image and the text open to non-subscribers.
+- **News24 Search API** — List headlines from News24, a South African news site, as found on its home page, with a filter on title words.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [News24 Article API](#news24-article-api) | `/v2/news24/article` | 100 | Read one News24 story |
-| [News24 Search API](#news24-search-api) | `/v2/news24/search` | 100 | List News24 stories from the front page, a section URL, or a keyword. |
+| [News24 Article API](#news24-article-api) | `/v2/news24/article` | 100 | Get one News24 story from its URL |
+| [News24 Search API](#news24-search-api) | `/v2/news24/search` | 100 | List headlines from News24, a South African news site, as found on its home page, with a filter on title words. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=news24-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## News24 Article API
 
-Read one News24 story: headline, byline, timestamps, and paragraphs.
+Get one News24 story from its URL: headline, summary, byline, dates, image and the text open to non-subscribers.
 
 `GET | POST https://api.piloterr.com/v2/news24/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,7 +55,7 @@ Read one News24 story: headline, byline, timestamps, and paragraphs.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | News24 article URL from search. |
+| `query` | string | ✅ | Full URL of a story on news24.com. |
 
 ### Python example
 
@@ -68,7 +68,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/news24/article",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.news24.com/politics/ramokgopas-call-for-early-anc-conference-is-a-red-herring-her-colleagues-say-20261206-0944",
+        "query": "https://www.news24.com/brandstory/partner-content/last-chance-to-enjoy-six-exclusive-service-benefits-with-huawei-service-month-20261228/",
     },
     timeout=120,
 )
@@ -87,11 +87,13 @@ type News24Article = {
   authors?: string[];
   image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
+  description?: string;
   published_at?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.news24.com/politics/ramokgopas-call-for-early-anc-conference-is-a-red-herring-her-colleagues-say-20261206-0944",
+  "query": "https://www.news24.com/brandstory/partner-content/last-chance-to-enjoy-six-exclusive-service-benefits-with-huawei-service-month-20261228/",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/news24/article?${params}`, {
@@ -112,7 +114,7 @@ POST https://api.piloterr.com/v2/news24/article
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.news24.com/politics/ramokgopas-call-for-early-anc-conference-is-a-red-herring-her-colleagues-say-20261206-0944"}
+{"query": "https://www.news24.com/brandstory/partner-content/last-chance-to-enjoy-six-exclusive-service-benefits-with-huawei-service-month-20261228/"}
 ```
 </details>
 
@@ -122,17 +124,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.news24.com/politics/ramokgopas-call-for-early-anc-conference-is-a-red-herring-her-colleagues-say-20261206-0944",
-  "title": "Ramokgopa’s call for early ANC conference is a red herring, her colleagues say",
+  "url": "https://www.news24.com/brandstory/partner-content/last-chance-to-enjoy-six-exclusive-service-benefits-with-huawei-service-month-20261228/",
+  "title": "Last chance to enjoy six exclusive service benefits with HUAWEI Service Month",
   "authors": [
     "example"
   ],
-  "image_url": "https://news24cobalt.24.co.za/resources/02ac-223e1bf9123e-347b285bc9f3-1000/format/largeThumb/maropene_ramokgopa.jpeg",
+  "image_url": "https://www.news24.com/resizer/v2/23FKID2HBRDPVF23OYESL5X55M.png?auth=c017ba5a3c12ce6999e1875ed1d62d32e48e8bea6da30f3345c31f144a893a54",
   "paragraphs": [
-    "News24 surveyed 5,001 registered voters to reveal who leads, what voters want fixed, and which coalitions South Africans could support.",
-    "Every month, News24 offers subscribers a free audiobook. This month’s book is “Kitsie: Memoir of a Bomb-Squad Bok”, written by Steven Kit…"
+    "Between festive season spending and preparing for the year ahead, repairing or servicing your technology might not have been at the top o…",
+    "Running from 10 December 2026 to 10 January 2027, HUAWEI Service Month 2026 brings together six service benefits across four major produc…"
   ],
-  "published_at": "2026-12-06T15:45:26.051+00:00"
+  "updated_at": "2026-12-28T05:00:00Z",
+  "description": "Make the most of HUAWEI Service Month before it ends on 10 January.",
+  "published_at": "2026-12-28T05:00:00Z"
 }
 ```
 
@@ -140,16 +144,18 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `authors` | string[] |  |
-| `image_url` | string |  |
-| `paragraphs` | string[] |  |
-| `published_at` | string |  |
+| `url` | string | Address of the story. |
+| `title` | string | Headline of the story. |
+| `authors` | string[] | Names in the byline, or Sponsored Content for partner stories. |
+| `image_url` | string | Address of the story's main image. |
+| `paragraphs` | string[] | Text blocks of the public page, in page order. For subscriber stories they hold a subscription offer and site links instead of the story. |
+| `updated_at` | string | Last update date and time, ISO 8601. |
+| `description` | string | Short summary published by the site. |
+| `published_at` | string | Publication date and time, ISO 8601. |
 
 ## News24 Search API
 
-List News24 stories from the front page, a section URL, or a keyword.
+List headlines from News24, a South African news site, as found on its home page, with a filter on title words.
 
 `GET | POST https://api.piloterr.com/v2/news24/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -157,8 +163,8 @@ List News24 stories from the front page, a section URL, or a keyword.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | — | Keyword, a News24 URL, or empty for the front page. |
-| `page` | number | — | Page number. Starts at 1. |
+| `query` | string | — | Word that the headlines on the home page must contain, or a full news24.com page URL. Leave empty for the home page. |
+| `page` | number | — | Result page, starting at 1, with up to 20 headlines each. |
 
 ### Python example
 
@@ -171,7 +177,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/news24/search",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://www.news24.com",
+        "query": "rescue",
     },
     timeout=120,
 )
@@ -188,7 +194,6 @@ type News24Search = {
   results?: {
     url?: string;
     title?: string;
-    image_url?: string;
   }[];
   pagination?: {
     next?: unknown;
@@ -200,7 +205,7 @@ type News24Search = {
 };
 
 const params = new URLSearchParams({
-  "query": "https://www.news24.com",
+  "query": "rescue",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/news24/search?${params}`, {
@@ -221,7 +226,7 @@ POST https://api.piloterr.com/v2/news24/search
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://www.news24.com"}
+{"query": "rescue"}
 ```
 </details>
 
@@ -233,9 +238,12 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.news24.com/politics/ramokgopas-call-for-early-anc-conference-is-a-red-herring-her-colleagues-say-20261206-0944",
-      "title": "Ramokgopa’s call for early ANC conference is a red herring, her colleagues say",
-      "image_url": "https://news24cobalt.24.co.za/resources/02ac-223e1bf9123e-347b285bc9f3-1000/format/largeThumb/maropene_ramokgopa.jpeg"
+      "url": "https://www.news24.com/southafrica/news/audits-prompted-by-ekurhuleni-murders-reveal-major-delays-in-thousands-of-gbvf-cases-20261228/",
+      "title": "Audits prompted by Ekurhuleni murders reveal major delays in thousands of GBVF cases"
+    },
+    {
+      "url": "https://www.news24.com/life/news/former-model-josie-borain-finds-happiness-in-a-little-town-called-vermaaklikheid-20261224/",
+      "title": "Former model Josie Borain finds happiness in a little town called Vermaaklikheid"
     }
   ],
   "pagination": {
@@ -252,11 +260,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Links found on the page, each with its title and url, plus image_url when the card carries an image. Some are promotions rather than news stories. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `results[].image_url` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page (headlines returned on this page), total_results, total_pages and next (null). |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -290,7 +297,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — News24 plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — News24 plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=news24-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -306,11 +313,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/news24/article` **100**, `/v2/news24/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/news24/article` **100**, `/v2/news24/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=news24-scraper) for plans.
 
 ### What data does the News24 API return?
 
-Each endpoint returns structured JSON: **News24 Article** — `url`, `title`, `authors`, `image_url`, `paragraphs`, `published_at`; **News24 Search** — `results[]`, `results[].url`, `results[].title`, `results[].image_url`, `pagination`, `pagination.next`.
+Each endpoint returns structured JSON: **News24 Article** — `url`, `title`, `authors`, `image_url`, `paragraphs`, `updated_at`; **News24 Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate News24 results?
 
@@ -349,20 +356,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=news24-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=news24-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=news24-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=news24-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>News24 is a trademark of its respective owner. This repository is not affiliated with or endorsed by News24. Examples are released under the MIT license.</sub>
